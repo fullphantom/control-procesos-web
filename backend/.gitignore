@@ -1,0 +1,54 @@
+# ==========================
+# Python
+# ==========================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Entornos virtuales
+venv/
+.venv/
+env/
+
+# Variables de entorno
+.env
+
+# Logs
+*.log
+
+# Base de datos SQLite
+*.db
+*.sqlite3
+
+# Archivos temporales
+*.tmp
+*.temp
+
+# VS Code
+.vscode/
+
+# PyCharm
+.idea/
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# macOS
+.DS_Store
+
+# Node.js (React)
+node_modules/
+
+# Build React
+dist/
+build/
+
+# Cobertura de pruebas
+.coverage
+htmlcov/
+
+# Cache
+.pytest_cache/
+.mypy_cache/
