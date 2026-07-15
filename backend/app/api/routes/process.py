@@ -1,12 +1,13 @@
 from fastapi import APIRouter, HTTPException
+
 from app.schemas.process import ProcessCreate
 from app.services.process_service import (
     create_process,
     get_processes,
-    get_process_by_id
+    get_process_by_id,
 )
 
-router = APIRouter(prefix="/processes", tags=["Processes"])
+router = APIRouter()
 
 
 @router.post("/")
@@ -22,6 +23,11 @@ def list_all():
 @router.get("/{process_id}")
 def get_one(process_id: int):
     process = get_process_by_id(process_id)
+
     if not process:
-        raise HTTPException(status_code=404, detail="Proceso no encontrado")
+        raise HTTPException(
+            status_code=404,
+            detail="Proceso no encontrado",
+        )
+
     return process

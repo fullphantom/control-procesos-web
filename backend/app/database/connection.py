@@ -1,9 +1,17 @@
-from pathlib import Path
+from sqlalchemy import create_engine
 
-# ==========================================
-# CONFIGURACIÓN DE BASE DE DATOS
-# ==========================================
+from app.core.config import settings
 
-BASE_DIR = Path(__file__).resolve().parent.parent.parent
+DATABASE_URL = (
+    f"postgresql+psycopg2://"
+    f"{settings.DATABASE_USER}:"
+    f"{settings.DATABASE_PASSWORD}@"
+    f"{settings.DATABASE_HOST}:"
+    f"{settings.DATABASE_PORT}/"
+    f"{settings.DATABASE_NAME}"
+)
 
-DATABASE_URL = ""
+engine = create_engine(
+    DATABASE_URL,
+    echo=settings.DEBUG,
+)
