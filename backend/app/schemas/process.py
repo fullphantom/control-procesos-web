@@ -1,20 +1,26 @@
-from pydantic import BaseModel
-from datetime import date
+from pydantic import BaseModel, ConfigDict
 
 
 class ProcessBase(BaseModel):
     tema: str
+    fecha: str
+    avance: str
     orfeo: str
-    fecha: date
     bandeja: str
-    estado_flujo: str
-    avance: int
-    orden: int
+    estado: str = "EN PROCESO"
+    orden: int = 0
+    estado_flujo: str = "PROCESOS"
 
 
 class ProcessCreate(ProcessBase):
     pass
 
 
-class Process(ProcessBase):
+class ProcessUpdate(ProcessBase):
+    pass
+
+
+class ProcessRead(ProcessBase):
     id: int
+
+    model_config = ConfigDict(from_attributes=True)
