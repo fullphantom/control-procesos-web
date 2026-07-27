@@ -1,5 +1,8 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
+from app.schemas.response import ApiResponse
+from app.schemas.pagination import Pagination
+
 
 from app.database.session import get_db
 from app.schemas.process import (
@@ -19,20 +22,51 @@ router = APIRouter(
     tags=["Processes"],
 )
 
-@router.post("/", response_model=ProcessRead)
+@router.post(
+    "/",
+    response_model=ApiResponse[ProcessRead],
+)
 def create(
     data: ProcessCreate,
     db: Session = Depends(get_db),
 ):
-    return create_process(db, data)
+    process = create_process(db, data)
 
-@router.get("/", response_model=list[ProcessRead])
+    return ApiResponse(
+        success=True,
+        message="Proceso creado correctamente",
+        data=process,
+    )
+
+@router.get(
+    "/",
+    response_model=ApiResponse[Pagination[ProcessRead]],
+)
 def list_all(
+    page: int = Query(1, ge=1),
+    size: int = Query(10, ge=1, le=100),
+    search: str | None = Query(None),
+    estado: str | None = Query(None),
+    estado_flujo: str | None = Query(None),
     db: Session = Depends(get_db),
 ):
-    return get_processes(db)
+    pagination = get_processes(
+        db=db,
+        page=page,
+        size=size,
+        search=search,
+        estado=estado,
+        estado_flujo=estado_flujo,
+    )
 
-@router.get("/{process_id}", response_model=ProcessRead)
+    return ApiResponse(
+        success=True,
+        message="Procesos obtenidos correctamente",
+        data=pagination,
+    )
+
+@router.get("/{process_id}", response_model=ApiResponse[ProcessRead],
+)
 def get_one(
     process_id: int,
     db: Session = Depends(get_db),
@@ -45,9 +79,16 @@ def get_one(
             detail="Proceso no encontrado",
         )
 
-    return process
+    return ApiResponse(
+        success=True,
+        message="Proceso encontrado",
+        data=process,
+    )
 
-@router.put("/{process_id}", response_model=ProcessRead)
+@router.put(
+    "/{process_id}",
+    response_model=ApiResponse[ProcessRead],
+)
 def update(
     process_id: int,
     data: ProcessCreate,
@@ -61,9 +102,16 @@ def update(
             detail="Proceso no encontrado",
         )
 
-    return process
+    return ApiResponse(
+        success=True,
+        message="Proceso actualizado correctamente",
+        data=process,
+    )
 
-@router.delete("/{process_id}")
+@router.delete(
+    "/{process_id}",
+    response_model=ApiResponse[None],
+)
 def delete(
     process_id: int,
     db: Session = Depends(get_db),
@@ -76,6 +124,8 @@ def delete(
             detail="Proceso no encontrado",
         )
 
-    return {
-        "message": "Proceso eliminado correctamente"
-    }
+    return ApiResponse(
+        success=True,
+        message="Proceso eliminado correctamente",
+        data=None,
+    )
