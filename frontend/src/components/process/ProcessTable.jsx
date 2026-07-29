@@ -154,13 +154,13 @@ export default function ProcessTable({
         return (
 
             <Box
-                display="flex"
-                justifyContent="center"
-                mt={5}
+                sx={{
+                    display: "flex",
+                    justifyContent: "center",
+                    mt: 5,
+                }}
             >
-
                 <CircularProgress />
-
             </Box>
 
         );

@@ -71,11 +71,13 @@ export default function ProcessPage() {
     return (
         <>
 
-            <Stack
-                direction="row"
-                justifyContent="space-between"
-                alignItems="center"
-                mb={3}
+            <Box
+                sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    mb: 3,
+                }}
             >
 
                 <Typography variant="h4">
@@ -90,7 +92,7 @@ export default function ProcessPage() {
                     Nuevo Proceso
                 </Button>
 
-            </Stack>
+            </Box>
 
             <Box mb={3}>
 
