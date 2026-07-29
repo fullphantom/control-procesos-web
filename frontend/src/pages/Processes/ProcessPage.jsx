@@ -1,62 +1,124 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+
+import {
+    Box,
+    Button,
+    Stack,
+    TextField,
+    Typography,
+} from "@mui/material";
+
+import AddIcon from "@mui/icons-material/Add";
 
 import ProcessTable from "../../components/process/ProcessTable";
-import { getProcesses } from "../../services/processService";
+import ProcessDialog from "../../components/process/ProcessDialog";
+
+import useProcesses from "../../hooks/useProcesses";
 
 export default function ProcessPage() {
 
-    const [processes, setProcesses] = useState([]);
-    const [pagination, setPagination] = useState({
-        total: 0,
-        page: 1,
-        size: 10,
-        pages: 1,
+    const {
+        processes,
+        pagination,
+        loading,
+        search,
+        setSearch,
+        loadProcesses,
+    } = useProcesses();
+   
+    const [openDialog, setOpenDialog] = useState(false);
+
+    const [form, setForm] = useState({
+        tema: "",
+        fecha: "",
+        avance: "",
+        orfeo: "",
+        bandeja: "",
+        estado: "PENDIENTE",
+        orden: 1,
+        estado_flujo: "PROCESOS",
     });
 
-    const [loading, setLoading] = useState(false);
+    function handleOpenDialog() {
+        setForm({
+            tema: "",
+            fecha: "",
+            avance: "",
+            orfeo: "",
+            bandeja: "",
+            estado: "PENDIENTE",
+            orden: 1,
+            estado_flujo: "PROCESOS",
+        });
 
-    useEffect(() => {
-        loadProcesses();
-    }, []);
-
-    async function loadProcesses(page = 1, size = 10) {
-
-        try {
-
-            setLoading(true);
-
-            const response = await getProcesses({
-                page,
-                size,
-            });
-
-            setProcesses(response.data.items);
-
-            setPagination({
-                total: response.data.total,
-                page: response.data.page,
-                size: response.data.size,
-                pages: response.data.pages,
-            });
-
-        } catch (error) {
-
-            console.error(error);
-
-        } finally {
-
-            setLoading(false);
-
-        }
-
+        setOpenDialog(true);
     }
 
+    function handleCloseDialog() {
+        setOpenDialog(false);
+    }
+
+    function handleChange(event) {
+        const { name, value } = event.target;
+
+        setForm((prev) => ({
+            ...prev,
+            [name]: value,
+        }));
+    }
+
+   
     return (
-        <ProcessTable
-            processes={processes}
-            pagination={pagination}
-            loading={loading}
-            onPageChange={loadProcesses}
-        />
+        <>
+
+            <Stack
+                direction="row"
+                justifyContent="space-between"
+                alignItems="center"
+                mb={3}
+            >
+
+                <Typography variant="h4">
+                    Procesos
+                </Typography>
+
+                <Button
+                    variant="contained"
+                    startIcon={<AddIcon />}
+                    onClick={handleOpenDialog}
+                >
+                    Nuevo Proceso
+                </Button>
+
+            </Stack>
+
+            <Box mb={3}>
+
+                <TextField
+                    fullWidth
+                    label="Buscar proceso"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                />
+
+            </Box>
+
+            <ProcessTable
+                processes={processes}
+                pagination={pagination}
+                loading={loading}
+                onPageChange={loadProcesses}
+            />
+
+            <ProcessDialog
+                open={openDialog}
+                title="Nuevo Proceso"
+                form={form}
+                onChange={handleChange}
+                onClose={handleCloseDialog}
+                onSave={() => {}}
+            />
+
+        </>
     );
 }

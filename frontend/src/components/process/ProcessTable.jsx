@@ -1,45 +1,153 @@
 import {
-    Paper,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
-    TablePagination,
-    CircularProgress,
-    Box,
+    IconButton,
+    Tooltip,
 } from "@mui/material";
+
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
+
+import {
+    Box,
+    Chip,
+    CircularProgress,
+} from "@mui/material";
+
+import {
+    DataGrid,
+} from "@mui/x-data-grid";
 
 export default function ProcessTable({
 
     processes,
-
     pagination,
-
     loading,
-
     onPageChange,
+
+    onView,
+    onEdit,
+    onDelete,
 
 }) {
 
-    const handleChangePage = (event, newPage) => {
+    const columns = [
 
-        onPageChange(
-            newPage + 1,
-            pagination.size
-        );
+        {
+            field: "id",
+            headerName: "ID",
+            width: 90,
+        },
 
-    };
+        {
+            field: "tema",
+            headerName: "Tema",
+            flex: 2,
+        },
 
-    const handleRowsPerPageChange = (event) => {
+        {
+            field: "fecha",
+            headerName: "Fecha",
+            width: 130,
+        },
 
-        onPageChange(
-            1,
-            parseInt(event.target.value)
-        );
+        {
+            field: "bandeja",
+            headerName: "Bandeja",
+            width: 170,
+        },
 
-    };
+        {
+            field: "estado",
+            headerName: "Estado",
+            width: 170,
+
+            renderCell: (params) => {
+
+                let color = "default";
+
+                switch (params.value) {
+
+                    case "EN PROCESO":
+                        color = "warning";
+                        break;
+
+                    case "FINALIZADO":
+                        color = "success";
+                        break;
+
+                    case "PENDIENTE":
+                        color = "error";
+                        break;
+
+                    default:
+                        color = "default";
+
+                }
+
+                return (
+
+                    <Chip
+                        label={params.value}
+                        color={color}
+                        size="small"
+                    />
+
+                );
+
+            },
+
+        },
+
+        {
+            field: "acciones",
+            headerName: "Acciones",
+            width: 170,
+            sortable: false,
+            filterable: false,
+
+            renderCell: (params) => (
+
+                <>
+
+                    <Tooltip title="Ver">
+
+                        <IconButton
+                            color="primary"
+                            onClick={() => onView(params.row)}
+                        >
+                            <VisibilityIcon />
+                        </IconButton>
+
+                    </Tooltip>
+
+                    <Tooltip title="Editar">
+
+                        <IconButton
+                            color="warning"
+                            onClick={() => onEdit(params.row)}
+                        >
+                            <EditIcon />
+                        </IconButton>
+
+                    </Tooltip>
+
+                    <Tooltip title="Eliminar">
+
+                        <IconButton
+                            color="error"
+                            onClick={() => onDelete(params.row)}
+                        >
+                            <DeleteIcon />
+                        </IconButton>
+
+                    </Tooltip>
+
+                </>
+
+            ),
+        },
+
+    ];
 
     if (loading) {
 
@@ -48,7 +156,7 @@ export default function ProcessTable({
             <Box
                 display="flex"
                 justifyContent="center"
-                mt={4}
+                mt={5}
             >
 
                 <CircularProgress />
@@ -61,75 +169,39 @@ export default function ProcessTable({
 
     return (
 
-        <Paper>
+        <Box sx={{ height: 600, width: "100%" }}>
 
-            <TableContainer>
+            <DataGrid
 
-                <Table>
+                rows={processes}
 
-                    <TableHead>
+                columns={columns}
 
-                        <TableRow>
+                rowCount={pagination.total}
 
-                            <TableCell>ID</TableCell>
+                paginationMode="server"
 
-                            <TableCell>Tema</TableCell>
+                paginationModel={{
+                    page: pagination.page - 1,
+                    pageSize: pagination.size,
+                }}
 
-                            <TableCell>Fecha</TableCell>
+                onPaginationModelChange={(model) => {
 
-                            <TableCell>Estado</TableCell>
+                    onPageChange(
+                        model.page + 1,
+                        model.pageSize,
+                    );
 
-                            <TableCell>Bandeja</TableCell>
+                }}
 
-                        </TableRow>
+                pageSizeOptions={[5, 10, 20, 50]}
 
-                    </TableHead>
-
-                    <TableBody>
-
-                        {processes.map((process) => (
-
-                            <TableRow key={process.id}>
-
-                                <TableCell>{process.id}</TableCell>
-
-                                <TableCell>{process.tema}</TableCell>
-
-                                <TableCell>{process.fecha}</TableCell>
-
-                                <TableCell>{process.estado}</TableCell>
-
-                                <TableCell>{process.bandeja}</TableCell>
-
-                            </TableRow>
-
-                        ))}
-
-                    </TableBody>
-
-                </Table>
-
-            </TableContainer>
-
-            <TablePagination
-
-                component="div"
-
-                count={pagination.total}
-
-                page={pagination.page - 1}
-
-                rowsPerPage={pagination.size}
-
-                onPageChange={handleChangePage}
-
-                onRowsPerPageChange={handleRowsPerPageChange}
-
-                rowsPerPageOptions={[5, 10, 20, 50]}
+                disableRowSelectionOnClick
 
             />
 
-        </Paper>
+        </Box>
 
     );
 
