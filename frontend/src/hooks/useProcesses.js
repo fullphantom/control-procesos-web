@@ -70,19 +70,19 @@ export default function useProcesses() {
     }, [search]);
 
     return {
-
         processes,
+        setProcesses,
 
         pagination,
+        setPagination,
 
         loading,
+        setLoading,
 
         search,
-
         setSearch,
 
         loadProcesses,
-
     };
 
 }

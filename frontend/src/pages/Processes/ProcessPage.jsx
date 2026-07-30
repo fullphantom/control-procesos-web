@@ -14,19 +14,30 @@ import ProcessTable from "../../components/process/ProcessTable";
 import ProcessDialog from "../../components/process/ProcessDialog";
 
 import useProcesses from "../../hooks/useProcesses";
+import {
+    createProcess,
+    updateProcess,
+} from "../../services/processService";
+
+
 
 export default function ProcessPage() {
 
     const {
         processes,
+
         pagination,
+
         loading,
+
         search,
         setSearch,
+
         loadProcesses,
     } = useProcesses();
    
     const [openDialog, setOpenDialog] = useState(false);
+    const [editingProcess, setEditingProcess] = useState(null);
 
     const [form, setForm] = useState({
         tema: "",
@@ -40,6 +51,9 @@ export default function ProcessPage() {
     });
 
     function handleOpenDialog() {
+
+        setEditingProcess(null);
+
         setForm({
             tema: "",
             fecha: "",
@@ -52,10 +66,32 @@ export default function ProcessPage() {
         });
 
         setOpenDialog(true);
+
     }
+    
 
     function handleCloseDialog() {
         setOpenDialog(false);
+        setEditingProcess(null);
+    }
+
+    function handleEdit(process) {
+
+        setEditingProcess(process);
+
+        setForm({
+            tema: process.tema,
+            fecha: process.fecha,
+            avance: process.avance,
+            orfeo: process.orfeo,
+            bandeja: process.bandeja,
+            estado: process.estado,
+            orden: process.orden,
+            estado_flujo: process.estado_flujo,
+        });
+
+        setOpenDialog(true);
+
     }
 
     function handleChange(event) {
@@ -63,11 +99,49 @@ export default function ProcessPage() {
 
         setForm((prev) => ({
             ...prev,
-            [name]: value,
+            [name]: name === "orden"
+                ? Number(value)
+                : value,
         }));
     }
 
-   
+    async function handleSave() {
+
+        try {
+
+            if (editingProcess) {
+
+                await updateProcess(
+                    editingProcess.id,
+                    form,
+                );
+
+                console.log("Proceso actualizado");
+
+            } else {
+
+                await createProcess(form);
+
+                console.log("Proceso creado");
+
+            }
+
+            handleCloseDialog();
+
+            await loadProcesses(
+                pagination.page,
+                pagination.size,
+            );
+
+        } catch (error) {
+
+            console.error(error);
+
+        }
+
+    }
+
+ 
     return (
         <>
 
@@ -110,15 +184,20 @@ export default function ProcessPage() {
                 pagination={pagination}
                 loading={loading}
                 onPageChange={loadProcesses}
+                onEdit={handleEdit}
             />
 
             <ProcessDialog
                 open={openDialog}
-                title="Nuevo Proceso"
+                title={
+                    editingProcess
+                        ? "Editar Proceso"
+                        : "Nuevo Proceso"
+                }
                 form={form}
                 onChange={handleChange}
                 onClose={handleCloseDialog}
-                onSave={() => {}}
+                onSave={handleSave}
             />
 
         </>

@@ -41,8 +41,10 @@ export default function ProcessForm({
                     name="fecha"
                     value={form.fecha}
                     onChange={onChange}
-                    InputLabelProps={{
-                        shrink: true,
+                    slotProps={{
+                        inputLabel: {
+                            shrink: true,
+                        },
                     }}
                 />
 
@@ -83,6 +85,33 @@ export default function ProcessForm({
                     value={form.bandeja}
                     onChange={onChange}
                 />
+
+            </Grid>
+
+            <Grid size={6}>
+
+                <TextField
+                    select
+                    fullWidth
+                    label="Flujo"
+                    name="estado_flujo"
+                    value={form.estado_flujo}
+                    onChange={onChange}
+                >
+
+                    <MenuItem value="PROCESOS">
+                        Procesos
+                    </MenuItem>
+
+                    <MenuItem value="CONTRATACION">
+                        Contratación
+                    </MenuItem>
+
+                    <MenuItem value="PROYECTOS">
+                        Proyectos
+                    </MenuItem>
+
+                </TextField>
 
             </Grid>
 

@@ -1,7 +1,7 @@
 import api from "../api/axios";
 
 export const getProcesses = async (params = {}) => {
-    const response = await api.get("/processes", {
+    const response = await api.get("/processes/", {
         params,
     });
 
@@ -15,7 +15,7 @@ export const getProcess = async (id) => {
 };
 
 export const createProcess = async (data) => {
-    const response = await api.post("/processes", data);
+    const response = await api.post("/processes/", data);
 
     return response.data;
 };
