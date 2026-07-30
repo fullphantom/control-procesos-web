@@ -17,7 +17,10 @@ import useProcesses from "../../hooks/useProcesses";
 import {
     createProcess,
     updateProcess,
+    deleteProcess,
 } from "../../services/processService";
+
+import Swal from "sweetalert2";
 
 
 
@@ -141,6 +144,50 @@ export default function ProcessPage() {
 
     }
 
+    async function handleDelete(process) {
+
+        const result = await Swal.fire({
+            title: "¿Eliminar proceso?",
+            text: "Esta acción no se puede deshacer.",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Eliminar",
+            cancelButtonText: "Cancelar",
+            confirmButtonColor: "#d33",
+        });
+
+        if (!result.isConfirmed) return;
+
+        try {
+
+            await deleteProcess(process.id);
+
+            await Swal.fire({
+                icon: "success",
+                title: "Proceso eliminado",
+                timer: 1500,
+                showConfirmButton: false,
+            });
+
+            await loadProcesses(
+                pagination.page,
+                pagination.size,
+            );
+
+        } catch (error) {
+
+            console.error(error);
+
+            Swal.fire({
+                icon: "error",
+                title: "Error",
+                text: "No fue posible eliminar el proceso.",
+            });
+
+        }
+
+    }
+
  
     return (
         <>
@@ -185,6 +232,7 @@ export default function ProcessPage() {
                 loading={loading}
                 onPageChange={loadProcesses}
                 onEdit={handleEdit}
+                onDelete={handleDelete}
             />
 
             <ProcessDialog
