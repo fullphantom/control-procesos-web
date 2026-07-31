@@ -13,12 +13,15 @@ import AddIcon from "@mui/icons-material/Add";
 import ProcessTable from "../../components/process/ProcessTable";
 import ProcessDialog from "../../components/process/ProcessDialog";
 
-import useProcesses from "../../hooks/useProcesses";
+import useProcessesQuery from "../../hooks/useProcessesQuery";
 import {
-    createProcess,
     updateProcess,
     deleteProcess,
 } from "../../services/processService";
+
+import useCreateProcess from "../../mutations/useCreateProcess";
+import useDeleteProcess from "../../mutations/useDeleteProcess";
+import useUpdateProcess from "../../mutations/useUpdateProcess";
 
 import Swal from "sweetalert2";
 
@@ -26,22 +29,52 @@ import Swal from "sweetalert2";
 
 export default function ProcessPage() {
 
+    const createMutation = useCreateProcess();
+
+    const deleteMutation = useDeleteProcess();
+
+    const updateMutation = useUpdateProcess();
+
+    const [search, setSearch] = useState("");
+
+    const [page, setPage] = useState(1);
+
+    const [size, setSize] = useState(10);
+
     const {
-        processes,
 
-        pagination,
+        data,
 
-        loading,
+        isLoading,
+
+    } = useProcessesQuery({
+
+        page,
+
+        size,
 
         search,
-        setSearch,
 
-        loadProcesses,
-    } = useProcesses();
+    });
+
+    const processes = data?.items ?? [];
+
+    const pagination = {
+
+        total: data?.total ?? 0,
+
+        page: data?.page ?? 1,
+
+        size: data?.size ?? 10,
+
+        pages: data?.pages ?? 1,
+
+    };
    
     const [openDialog, setOpenDialog] = useState(false);
     const [editingProcess, setEditingProcess] = useState(null);
 
+    
     const [form, setForm] = useState({
         tema: "",
         fecha: "",
@@ -114,27 +147,18 @@ export default function ProcessPage() {
 
             if (editingProcess) {
 
-                await updateProcess(
-                    editingProcess.id,
-                    form,
-                );
-
-                console.log("Proceso actualizado");
+                await updateMutation.mutateAsync({
+                    id: editingProcess.id,
+                    data: form,
+                });
 
             } else {
 
-                await createProcess(form);
-
-                console.log("Proceso creado");
+                await createMutation.mutateAsync(form);
 
             }
 
             handleCloseDialog();
-
-            await loadProcesses(
-                pagination.page,
-                pagination.size,
-            );
 
         } catch (error) {
 
@@ -160,7 +184,7 @@ export default function ProcessPage() {
 
         try {
 
-            await deleteProcess(process.id);
+            await deleteMutation.mutateAsync(process.id);
 
             await Swal.fire({
                 icon: "success",
@@ -169,10 +193,6 @@ export default function ProcessPage() {
                 showConfirmButton: false,
             });
 
-            await loadProcesses(
-                pagination.page,
-                pagination.size,
-            );
 
         } catch (error) {
 
@@ -229,8 +249,11 @@ export default function ProcessPage() {
             <ProcessTable
                 processes={processes}
                 pagination={pagination}
-                loading={loading}
-                onPageChange={loadProcesses}
+                loading={isLoading}
+                onPageChange={(newPage, newSize) => {
+                    setPage(newPage);
+                    setSize(newSize);
+                }}
                 onEdit={handleEdit}
                 onDelete={handleDelete}
             />
